@@ -790,6 +790,7 @@ body.delmode .del-col{display:table-cell}
 <!-- TRACKER -->
 <div id="view-tracker" class="view active">
   <div id="morning-briefing" style="display:none"></div>
+  <div id="newreq-banner" role="button" tabindex="0" onclick="openNewRequests()" onkeydown="if(event.key==='Enter')openNewRequests()" style="display:none;cursor:pointer;padding:12px 14px;background:rgba(241,196,15,0.12);border-bottom:1px solid rgba(241,196,15,0.45);color:#f1c40f;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase"></div>
   <div id="dash-summary" style="padding:8px 14px;font-size:12px;color:#777;font-family:'Barlow',sans-serif;border-bottom:1px solid var(--border);display:none"></div>
   <div id="status-filter-row" style="display:flex;border-bottom:1px solid var(--border);background:var(--card)">
     <div class="status-box" data-st="Pending" onclick="filterStatus('Pending')"><div class="status-num" id="sb-pending">0</div><div class="status-lbl">Pending</div></div>
@@ -5972,6 +5973,17 @@ function loadRequests() {
     });
 }
 
+function openNewRequests() {
+  reqFilter = "all";
+  switchView("requests");
+  renderRequests();
+}
+
+// Pick up requests that arrived while the app was in the background.
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden && currentUser) loadRequests();
+});
+
 function updateReqBadge() {
   var badge = document.getElementById("req-badge");
   if (!badge) return;
@@ -5985,6 +5997,11 @@ function updateReqBadge() {
   var n = newReqs.length + newLeads.length + dueLeads.filter(function(l){ return (l.status||"New") !== "New"; }).length;
   if (n > 0) { badge.textContent = n; badge.style.display = "inline-block"; }
   else { badge.style.display = "none"; }
+  var banner = document.getElementById("newreq-banner");
+  if (banner) {
+    banner.textContent = newReqs.length + " new quote request" + (newReqs.length === 1 ? "" : "s") + " \u2014 tap to view";
+    banner.style.display = newReqs.length ? "block" : "none";
+  }
   // Fix 5: push quote request notifications to the bell panel
   pushReqNotifsToPanel(newReqs);
 }
